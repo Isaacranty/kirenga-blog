@@ -2398,6 +2398,45 @@ footer { border-top: 3px solid rgba(255,255,255,.04); }
   border-radius: 8px;
   border-left: 3px solid var(--border);
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ELITE DESIGN POLISH ADDITION (Advanced Micro-Interactions & Glassmorphism)
+══════════════════════════════════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* Glassmorphism modals & drawers */
+.slide-panel, .auth-modal, .modal-box {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.modal-overlay, .panel-overlay, .drawer-overlay {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Button micro-interactions */
+.btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.btn:active { transform: scale(0.97) !important; }
+
+/* Enhanced card hover elevations */
+.post, .sidebar-card, .service-card, .testimonial-card {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease !important;
+}
+.post:hover, .sidebar-card:hover, .service-card:hover, .testimonial-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+}
+[data-theme="dark"] .post:hover, [data-theme="dark"] .sidebar-card:hover {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  border-color: rgba(59, 130, 246, 0.4);
+}
 .mod-comment-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* ══════════════════════════════════════════
