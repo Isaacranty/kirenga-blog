@@ -302,6 +302,7 @@
     <a class="drawer-item" href="#home"      onclick="closeDrawer()"><span class="di-icon">🏠</span><span>Home</span></a>
     <a class="drawer-item" href="#posts"     onclick="closeDrawer()"><span class="di-icon">📰</span><span>Posts</span></a>
     <a class="drawer-item" href="#news-feed" onclick="closeDrawer()"><span class="di-icon">🌍</span><span>News Feed</span></a>
+    <button class="drawer-item" onclick="openPanel('reading');loadBooks('fiction')"><span class="di-icon">📚</span><span>Reading Hub &amp; Books</span><span class="di-arrow">›</span></button>
     <a class="drawer-item" href="#write"     onclick="closeDrawer()"><span class="di-icon">✏️</span><span>Write a Post</span></a>
     <button class="drawer-item" onclick="openPanel('about')"><span class="di-icon">👤</span><span>About Isaac</span><span class="di-arrow">›</span></button>
     <a class="drawer-item" href="#contact"   onclick="closeDrawer()"><span class="di-icon">✉️</span><span>Contact</span></a>
@@ -701,6 +702,42 @@
       <a class="resource-item" href="https://netlify.com" target="_blank" rel="noopener"><span class="ri-icon">🚀</span><div><strong>Netlify</strong><span>Free static hosting with drag &amp; drop</span></div><span class="ri-ext">↗</span></a>
       <a class="resource-item" href="https://supabase.com" target="_blank" rel="noopener"><span class="ri-icon">🗄️</span><div><strong>Supabase</strong><span>Free PostgreSQL cloud database</span></div><span class="ri-ext">↗</span></a>
     </div>
+  </div>
+</div>
+
+<!-- ══ READING HUB PANEL (Books & Novels Worldwide) ══ -->
+<div id="panel-reading" class="slide-panel slide-panel--wide" role="dialog" aria-label="Reading Hub" hidden>
+  <div class="panel-header">
+    <h3>📚 Reading Hub &amp; Collections</h3>
+    <button class="panel-close" onclick="closePanel()">✕</button>
+  </div>
+  <div class="panel-body">
+    <p style="color:var(--muted);font-size:.88rem;margin-bottom:14px">Explore worldwide books, novels, and classics powered by Open Library &amp; Project Gutenberg.</p>
+    <div class="news-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="news-tab active" onclick="loadBooks('fiction',this)">📖 Fiction &amp; Novels</button>
+      <button class="news-tab" onclick="loadBooks('technology',this)">💻 Tech &amp; Code</button>
+      <button class="news-tab" onclick="loadBooks('science fiction',this)">🚀 Sci-Fi</button>
+      <button class="news-tab" onclick="loadBooks('african literature',this)">🌍 African Lit</button>
+      <button class="news-tab" onclick="loadBooks('classics',this)">🏛️ Classics</button>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center">
+      <input type="text" id="book-search-input" placeholder="🔍 Search books worldwide..." oninput="searchBooksQuery(this.value)" style="flex:1;padding:9px 14px;border:1.5px solid var(--border);border-radius:50px;background:var(--bg);color:var(--text);font-size:.86rem">
+      <button class="btn btn-outline btn-sm" onclick="loadBooks('fiction')" style="white-space:nowrap">🔄 Refresh</button>
+    </div>
+    <div id="books-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px">
+      <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">
+        <div style="width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--blue,#1a73e8);border-radius:50%;animation:newspin .8s linear infinite;margin:0 auto 12px"></div>
+        <p>Loading worldwide library...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BOOK READER MODAL ══ -->
+<div id="book-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Book reader" hidden>
+  <div class="modal-box" style="max-width:750px">
+    <button class="modal-close" onclick="closeBookModal()" aria-label="Close">✕</button>
+    <div id="book-modal-content"></div>
   </div>
 </div>
 
