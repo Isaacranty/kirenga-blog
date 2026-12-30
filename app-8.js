@@ -4001,7 +4001,7 @@ function copyPostMarkdown() {
 }
 
 /* ════════════════════════════════════════════════════
-   READING HUB & WORLDWIDE BOOKS LIBRARY (Open Library)
+   DIGITAL LIBRARY & WORLDWIDE BOOK READER HUB
 ════════════════════════════════════════════════════ */
 let _currentBooks = [];
 
@@ -4012,19 +4012,51 @@ async function loadBooks(query = 'fiction', btn = null) {
   }
   const grid = document.getElementById('books-grid');
   if (!grid) return;
-  grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)"><div style="width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--blue,#1a73e8);border-radius:50%;animation:newspin .8s linear infinite;margin:0 auto 12px"></div><p>Searching Open Library worldwide database...</p></div>`;
+  grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)"><div style="width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--blue,#1a73e8);border-radius:50%;animation:newspin .8s linear infinite;margin:0 auto 12px"></div><p>Searching Open Library &amp; Project Gutenberg worldwide sources...</p></div>`;
 
   try {
-    const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=16`);
-    const data = await res.json();
-    if (!data.docs || !data.docs.length) {
+    const res1 = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=16`);
+    const data1 = await res1.json();
+
+    const res2 = await fetch(`https://gutendex.com/books/?search=${encodeURIComponent(query)}`);
+    const data2 = await res2.json();
+
+    let combinedDocs = [];
+    if (data1.docs) {
+      combinedDocs = data1.docs.map(b => ({
+        title: b.title,
+        author_name: b.author_name || ['Unknown Author'],
+        first_publish_year: b.first_publish_year || 'N/A',
+        cover_i: b.cover_i,
+        key: b.key,
+        source: 'Open Library',
+        readUrl: `https://openlibrary.org${b.key}/read`,
+        subject: b.subject || []
+      }));
+    }
+    if (data2.results) {
+      const gutenbergDocs = data2.results.map(b => ({
+        title: b.title,
+        author_name: b.authors.map(a => a.name),
+        first_publish_year: b.copyright === false ? 'Public Domain' : 'N/A',
+        cover_i: null,
+        coverUrl: b.formats['image/jpeg'] || '',
+        key: `gutenberg_${b.id}`,
+        source: 'Project Gutenberg',
+        readUrl: b.formats['text/html'] || b.formats['application/epub+zip'] || `https://www.gutenberg.org/ebooks/${b.id}`,
+        subject: b.subjects || []
+      }));
+      combinedDocs = [...gutenbergDocs, ...combinedDocs];
+    }
+
+    if (!combinedDocs.length) {
       grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--muted)">No books found for "${escapeHTML(query)}".</div>`;
       return;
     }
-    _currentBooks = data.docs;
+    _currentBooks = combinedDocs;
     renderBooks(_currentBooks);
   } catch (e) {
-    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--red)">Failed to load books from worldwide database. Check connection.</div>`;
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--red)">Failed to load books. Please check your internet connection.</div>`;
   }
 }
 
@@ -4035,17 +4067,19 @@ function renderBooks(docs) {
     const title = book.title || 'Untitled Book';
     const author = (book.author_name || ['Unknown Author']).join(', ');
     const year = book.first_publish_year || 'N/A';
-    const coverId = book.cover_i;
-    const coverUrl = coverId ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg` : 'https://placehold.co/180x260/1e293b/ffffff?text=📖+Book';
-    const key = book.key || '';
+    const coverUrl = book.coverUrl || (book.cover_i ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg` : 'https://placehold.co/180x260/1e293b/ffffff?text=📖+Book');
+    const sourceBadge = book.source === 'Project Gutenberg' ? '🏛️ Gutenberg' : '📚 Open Library';
     return `<div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
-      <img src="${coverUrl}" alt="${escapeHTML(title)}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--border)" loading="lazy">
-      <div style="flex:1">
-        <strong style="font-size:.92rem;display:block;line-height:1.3;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${escapeHTML(title)}</strong>
-        <span style="font-size:.78rem;color:var(--muted);display:block">👤 ${escapeHTML(author)}</span>
-        <span style="font-size:.72rem;color:var(--muted)">📅 Published: ${year}</span>
+      <div style="position:relative">
+        <img src="${coverUrl}" alt="${escapeHTML(title)}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--border)" loading="lazy">
+        <span style="position:absolute;top:8px;left:8px;background:rgba(15,23,42,0.85);color:#38bdf8;font-size:0.65rem;font-weight:700;padding:3px 8px;border-radius:50px">${sourceBadge}</span>
       </div>
-      <button class="btn btn-primary btn-sm" style="width:100%;margin-top:auto" onclick="openBookReader(${idx})">📖 Read Book</button>
+      <div style="flex:1">
+        <strong style="font-size:.9rem;display:block;line-height:1.3;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${escapeHTML(title)}</strong>
+        <span style="font-size:.76rem;color:var(--muted);display:block">👤 ${escapeHTML(author)}</span>
+        <span style="font-size:.7rem;color:var(--muted)">📅 ${year}</span>
+      </div>
+      <button class="btn btn-primary btn-sm" style="width:100%;margin-top:auto" onclick="openBookReader(${idx})">📖 Read In-App</button>
     </div>`;
   }).join('');
 }
@@ -4059,42 +4093,48 @@ function searchBooksQuery(q) {
 function openBookReader(idx) {
   const book = _currentBooks[idx];
   if (!book) return;
-  const modal = document.getElementById('book-modal');
-  const content = document.getElementById('book-modal-content');
-  if (!modal || !content) return;
-  const title = book.title || 'Untitled Book';
-  const author = (book.author_name || ['Unknown Author']).join(', ');
-  const year = book.first_publish_year || 'N/A';
-  const coverId = book.cover_i;
-  const coverUrl = coverId ? `https://covers.openlibrary.org/b/id/${coverId}-L.jpg` : 'https://placehold.co/220x320/1e293b/ffffff?text=📖+Book';
-  const olKey = book.key || '';
-  const readUrl = `https://openlibrary.org${olKey}`;
-  const subjects = (book.subject || ['Literature', 'Books']).slice(0, 6).map(s => `<span class="badge">${escapeHTML(s)}</span>`).join(' ');
+  const modal = document.getElementById('book-reader-modal');
+  const titleEl = document.getElementById('reader-book-title');
+  const authorEl = document.getElementById('reader-book-author');
+  const loader = document.getElementById('reader-loader');
+  const iframe = document.getElementById('reader-iframe');
+  if (!modal || !titleEl || !iframe) return;
 
-  content.innerHTML = `
-    <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
-      <img src="${coverUrl}" alt="${escapeHTML(title)}" style="width:160px;border-radius:12px;object-fit:cover;box-shadow:var(--shadow-md)" loading="lazy">
-      <div style="flex:1;min-width:220px">
-        <h2 style="margin-bottom:6px">${escapeHTML(title)}</h2>
-        <p style="font-size:.9rem;color:var(--muted);margin-bottom:10px">By <strong>${escapeHTML(author)}</strong> · First published in ${year}</p>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">${subjects}</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <a href="${readUrl}" target="_blank" rel="noopener" class="btn btn-primary">📖 Open on Open Library ↗</a>
-          <a href="https://www.gutenberg.org/ebooks/search/?query=${encodeURIComponent(title)}" target="_blank" rel="noopener" class="btn btn-outline">🏛️ Search Gutenberg</a>
-        </div>
-      </div>
-    </div>
-    <hr style="border:none;border-top:1px solid var(--border);margin:20px 0">
-    <div style="background:var(--surface-2);border-radius:12px;padding:16px;border:1px solid var(--border)">
-      <h4 style="margin-bottom:8px">📖 Worldwide Book Reader Note</h4>
-      <p style="font-size:.86rem;color:var(--text-2);line-height:1.6">This book is indexed from Open Library and worldwide digital library databases. Click <strong>"Open on Open Library"</strong> above to read the full digital edition, borrow EPUB/PDF copies, or explore archives directly in your browser.</p>
-    </div>`;
+  titleEl.textContent = book.title || 'Untitled Book';
+  authorEl.textContent = `By ${(book.author_name || ['Unknown Author']).join(', ')} · Source: ${book.source}`;
+  loader.style.display = 'block';
+  iframe.style.display = 'none';
+  iframe.src = book.readUrl;
+
+  iframe.onload = () => {
+    loader.style.display = 'none';
+    iframe.style.display = 'block';
+  };
+  setTimeout(() => {
+    loader.style.display = 'none';
+    iframe.style.display = 'block';
+  }, 2500);
+
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
 }
 
-function closeBookModal() {
-  const modal = document.getElementById('book-modal');
+function closeBookReader() {
+  const modal = document.getElementById('book-reader-modal');
+  const iframe = document.getElementById('reader-iframe');
   if (modal) modal.hidden = true;
+  if (iframe) iframe.src = 'about:blank';
   document.body.style.overflow = '';
+}
+
+function toggleReaderTheme() {
+  const wrap = document.getElementById('reader-content-wrap');
+  if (!wrap) return;
+  if (wrap.style.background === 'rgb(15, 23, 42)') {
+    wrap.style.background = 'var(--bg)';
+    wrap.style.color = 'var(--text)';
+  } else {
+    wrap.style.background = '#0f172a';
+    wrap.style.color = '#f8fafc';
+  }
 }
