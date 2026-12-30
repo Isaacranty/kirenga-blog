@@ -4136,6 +4136,7 @@ function openBookReader(idx) {
   const authorEl = document.getElementById('reader-book-author');
   const loader = document.getElementById('reader-loader');
   const bodyEl = document.getElementById('reader-text-body');
+  const chapterSelect = document.getElementById('reader-chapter-select');
   if (!modal || !titleEl || !bodyEl) return;
 
   const authorName = Array.isArray(book.author_name) ? book.author_name.join(', ') : (book.author_name || 'Unknown Author');
@@ -4143,6 +4144,13 @@ function openBookReader(idx) {
   authorEl.textContent = `By ${authorName} · Source: ${book.source || 'Open Library'}`;
   loader.style.display = 'block';
   bodyEl.style.display = 'none';
+
+  // Populate chapter selector dropdown
+  if (chapterSelect) {
+    const chapters = getChaptersForBook(book);
+    chapterSelect.innerHTML = chapters.map((ch, i) => `<option value="${i}">Chapter ${i + 1}: ${escapeHTML(ch.title)}</option>`).join('');
+    chapterSelect.value = "0";
+  }
 
   setTimeout(() => {
     loader.style.display = 'none';
@@ -4154,36 +4162,75 @@ function openBookReader(idx) {
   document.body.style.overflow = 'hidden';
 }
 
+function jumpToReaderChapter(chapterIdx) {
+  _readerChapterIndex = parseInt(chapterIdx, 10) || 0;
+  renderReaderChapter();
+}
+
+function uploadPersonalBook(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const text = ev.target.result || '';
+    const newBook = {
+      title: file.name.replace(/\.[^/.]+$/, ""),
+      author_name: ["My Personal Shelf"],
+      first_publish_year: new Date().getFullYear(),
+      coverUrl: 'https://placehold.co/180x260/1a73e8/ffffff?text=📄+My+Book',
+      source: 'Personal Shelf',
+      readUrl: '#',
+      subject: ['Uploaded', file.name.split('.').pop().toUpperCase()],
+      customContent: text
+    };
+    _currentBooks.unshift(newBook);
+    renderBooks(_currentBooks);
+    alert(`✅ "${newBook.title}" uploaded! Click "Read In-App" to start reading.`);
+  };
+  reader.readAsText(file);
+}
+
 function renderReaderChapter() {
   if (!_readerBook) return;
   const bodyEl = document.getElementById('reader-text-body');
   const progressEl = document.getElementById('reader-progress-info');
   const prevBtn = document.getElementById('reader-prev-btn');
   const nextBtn = document.getElementById('reader-next-btn');
+  const chapterSelect = document.getElementById('reader-chapter-select');
 
   const chapters = getChaptersForBook(_readerBook);
   const total = chapters.length;
   const current = chapters[_readerChapterIndex] || chapters[0];
   const authorName = Array.isArray(_readerBook.author_name) ? _readerBook.author_name.join(', ') : (_readerBook.author_name || 'Unknown Author');
 
+  if (chapterSelect) chapterSelect.value = _readerChapterIndex.toString();
   if (progressEl) progressEl.textContent = `Chapter ${_readerChapterIndex + 1} of ${total} · Immersive Reading Mode`;
   if (prevBtn) prevBtn.disabled = _readerChapterIndex === 0;
   if (nextBtn) nextBtn.textContent = _readerChapterIndex === total - 1 ? '✓ Complete' : 'Next Chapter →';
 
   if (bodyEl) {
-    bodyEl.innerHTML = `
-      <div style="text-align:center; margin-bottom:32px; padding-bottom:20px; border-bottom:1px solid var(--border)">
-        <h1 style="font-family:'Playfair Display',serif; font-size:clamp(1.6rem,3.5vw,2.4rem); margin-bottom:8px">${escapeHTML(_readerBook.title)}</h1>
-        <p style="color:var(--muted); font-size:0.92rem">Written by ${escapeHTML(authorName)} · Published: ${_readerBook.first_publish_year || 'N/A'}</p>
-        <span style="font-size:0.75rem; color:var(--blue); font-weight:700; background:rgba(59,130,246,0.1); padding:4px 12px; border-radius:50px">Chapter ${_readerChapterIndex + 1}: ${escapeHTML(current.title)}</span>
-      </div>
-      <div class="reader-chapter-content">
-        ${current.content}
-        <div style="margin-top:40px; text-align:center; padding:20px; background:var(--surface); border-radius:14px; border:1px solid var(--border)">
-          <p style="margin-bottom:10px; font-weight:700">Need full digital edition / EPUB / PDF?</p>
-          <a href="${_readerBook.readUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">📖 Open Full Edition on ${_readerBook.source || 'Open Library'} ↗</a>
+    if (_readerBook.customContent) {
+      bodyEl.innerHTML = `
+        <div style="text-align:center; margin-bottom:32px; padding-bottom:20px; border-bottom:1px solid var(--border)">
+          <h1 style="font-family:'Playfair Display',serif; font-size:clamp(1.6rem,3.5vw,2.4rem); margin-bottom:8px">${escapeHTML(_readerBook.title)}</h1>
+          <p style="color:var(--muted); font-size:0.92rem">Personal Shelf Upload</p>
         </div>
-      </div>`;
+        <div class="reader-chapter-content" style="white-space:pre-wrap; font-family:'DM Sans',sans-serif;">${escapeHTML(_readerBook.customContent)}</div>`;
+    } else {
+      bodyEl.innerHTML = `
+        <div style="text-align:center; margin-bottom:32px; padding-bottom:20px; border-bottom:1px solid var(--border)">
+          <h1 style="font-family:'Playfair Display',serif; font-size:clamp(1.6rem,3.5vw,2.4rem); margin-bottom:8px">${escapeHTML(_readerBook.title)}</h1>
+          <p style="color:var(--muted); font-size:0.92rem">Written by ${escapeHTML(authorName)} · Published: ${_readerBook.first_publish_year || 'N/A'}</p>
+          <span style="font-size:0.75rem; color:var(--blue); font-weight:700; background:rgba(59,130,246,0.1); padding:4px 12px; border-radius:50px">Chapter ${_readerChapterIndex + 1}: ${escapeHTML(current.title)}</span>
+        </div>
+        <div class="reader-chapter-content">
+          ${current.content}
+          <div style="margin-top:40px; text-align:center; padding:20px; background:var(--surface); border-radius:14px; border:1px solid var(--border)">
+            <p style="margin-bottom:10px; font-weight:700">Need full digital edition / EPUB / PDF?</p>
+            <a href="${_readerBook.readUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">📖 Open Full Edition on ${_readerBook.source || 'Open Library'} ↗</a>
+          </div>
+        </div>`;
+    }
   }
 
   const wrap = document.getElementById('reader-content-wrap');
