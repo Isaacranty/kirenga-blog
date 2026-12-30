@@ -280,7 +280,9 @@ const RTDB = {
       console.log('✅ News cached to RTDB:', items.length, 'items');
       return true;
     } catch (e) {
-      console.error('saveNews failed:', e.message);
+      if (!e.message.includes('PERMISSION_DENIED')) {
+        console.error('saveNews failed:', e.message);
+      }
       return null;
     }
   },

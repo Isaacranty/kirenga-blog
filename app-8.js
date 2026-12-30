@@ -3762,10 +3762,25 @@ async function fetchJSON(url, redditMode = false) {
     const timer = setTimeout(() => ctrl.abort(), 6000);
     const headers = { 'Accept': 'application/json' };
     if (redditMode) headers['User-Agent'] = 'KirengaBlog/1.0';
-    const r = await fetch(url, { signal: ctrl.signal, headers });
-    clearTimeout(timer);
-    if (!r.ok) return null;
-    return await r.json();
+
+    // Try direct fetch first
+    try {
+      const r = await fetch(url, { signal: ctrl.signal, headers });
+      clearTimeout(timer);
+      if (r.ok) return await r.json();
+    } catch(err) {}
+
+    // If direct fetch failed (e.g. CORS policy on GitHub Pages), try via public CORS proxy
+    if (redditMode) {
+      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+      const ctrl2  = new AbortController();
+      const timer2 = setTimeout(() => ctrl2.abort(), 6000);
+      const r2 = await fetch(proxyUrl, { signal: ctrl2.signal });
+      clearTimeout(timer2);
+      if (r2.ok) return await r2.json();
+    }
+
+    return null;
   } catch (e) {
     return null;
   }
