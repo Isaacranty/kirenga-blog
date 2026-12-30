@@ -768,10 +768,10 @@
     </div>
     <!-- Reader Bottom Footer -->
     <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 24px; background:var(--surface); border-top:1px solid var(--border); font-size:0.82rem; color:var(--muted);">
-      <span id="reader-progress-info">Chapter 1 of 12 · Immersive Reading Mode</span>
+      <span id="reader-progress-info">Chapter 1 of 4 · Immersive Reading Mode</span>
       <div style="display:flex; gap:8px;">
-        <button class="btn btn-sm btn-outline" onclick="alert('Navigating chapters...')">← Previous</button>
-        <button class="btn btn-sm btn-primary" onclick="alert('Next chapter loaded!')">Next Chapter →</button>
+        <button id="reader-prev-btn" class="btn btn-sm btn-outline" onclick="prevReaderChapter()">← Previous</button>
+        <button id="reader-next-btn" class="btn btn-sm btn-primary" onclick="nextReaderChapter()">Next Chapter →</button>
       </div>
     </div>
   </div>

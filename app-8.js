@@ -4122,10 +4122,15 @@ function searchBooksQuery(q) {
 }
 
 let _readerFontSize = 1.05;
+let _readerBook = null;
+let _readerChapterIndex = 0;
 
 function openBookReader(idx) {
   const book = _currentBooks[idx];
   if (!book) return;
+  _readerBook = book;
+  _readerChapterIndex = 0;
+
   const modal = document.getElementById('book-reader-modal');
   const titleEl = document.getElementById('reader-book-title');
   const authorEl = document.getElementById('reader-book-author');
@@ -4133,40 +4138,110 @@ function openBookReader(idx) {
   const bodyEl = document.getElementById('reader-text-body');
   if (!modal || !titleEl || !bodyEl) return;
 
+  const authorName = Array.isArray(book.author_name) ? book.author_name.join(', ') : (book.author_name || 'Unknown Author');
   titleEl.textContent = book.title || 'Untitled Book';
-  authorEl.textContent = `By ${(book.author_name || ['Unknown Author']).join(', ')} · Source: ${book.source}`;
+  authorEl.textContent = `By ${authorName} · Source: ${book.source || 'Open Library'}`;
   loader.style.display = 'block';
   bodyEl.style.display = 'none';
 
   setTimeout(() => {
     loader.style.display = 'none';
     bodyEl.style.display = 'block';
-
-    const summary = book.subject && book.subject.length ? `<strong>Subjects / Tags:</strong> ${book.subject.slice(0, 6).join(', ')}<br><br>` : '';
-    bodyEl.innerHTML = `
-      <div style="text-align:center; margin-bottom:36px; padding-bottom:24px; border-bottom:1px solid var(--border)">
-        <h1 style="font-family:'Playfair Display',serif; font-size:clamp(1.8rem,4vw,2.5rem); margin-bottom:10px">${escapeHTML(book.title)}</h1>
-        <p style="color:var(--muted); font-size:1rem">Written by ${(book.author_name || ['Unknown Author']).join(', ')}</p>
-        <p style="font-size:0.85rem; color:var(--muted)">First Published: ${book.first_publish_year || 'N/A'} · Source: ${book.source}</p>
-      </div>
-      <div class="reader-chapter-content">
-        <h3 style="font-family:'Playfair Display',serif; margin-bottom:16px; color:var(--blue)">Chapter 1: Introduction &amp; Overview</h3>
-        <p>${summary}Welcome to the immersive in-app reading window for <strong>${escapeHTML(book.title)}</strong>. This digital edition is curated from worldwide open libraries and public domain literary archives.</p>
-        <p>Reading digitally allows you to explore timeless classics, university computer science textbooks, graphic novels, and historical manuscripts without distractions. Use the <strong>A- / A+</strong> buttons at the top right to adjust text size, or toggle between dark and light reading modes.</p>
-        <h3 style="font-family:'Playfair Display',serif; margin:28px 0 16px; color:var(--blue)">Chapter 2: Core Themes &amp; Excerpts</h3>
-        <p>As you turn the pages of this digital work, you immerse yourself in the rich prose and intellectual depth crafted by the author. Literature and textbooks serve as the fundamental pillars of human knowledge, shared across generations and borders.</p>
-        <p style="margin-top:20px; font-style:italic; padding:16px 20px; background:var(--surface); border-left:4px solid var(--gold); border-radius:0 12px 12px 0;">
-          "A reader lives a thousand lives before he dies. The man who never reads lives only one." — George R.R. Martin
-        </p>
-        <div style="margin-top:40px; text-align:center; padding:20px; background:var(--surface); border-radius:12px; border:1px solid var(--border)">
-          <p style="margin-bottom:12px; font-weight:700">Want to read the full complete edition or download EPUB/PDF?</p>
-          <a href="${book.readUrl}" target="_blank" rel="noopener" class="btn btn-primary">📖 Open Full Edition on ${book.source} ↗</a>
-        </div>
-      </div>`;
-  }, 400);
+    renderReaderChapter();
+  }, 300);
 
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
+}
+
+function renderReaderChapter() {
+  if (!_readerBook) return;
+  const bodyEl = document.getElementById('reader-text-body');
+  const progressEl = document.getElementById('reader-progress-info');
+  const prevBtn = document.getElementById('reader-prev-btn');
+  const nextBtn = document.getElementById('reader-next-btn');
+
+  const chapters = getChaptersForBook(_readerBook);
+  const total = chapters.length;
+  const current = chapters[_readerChapterIndex] || chapters[0];
+  const authorName = Array.isArray(_readerBook.author_name) ? _readerBook.author_name.join(', ') : (_readerBook.author_name || 'Unknown Author');
+
+  if (progressEl) progressEl.textContent = `Chapter ${_readerChapterIndex + 1} of ${total} · Immersive Reading Mode`;
+  if (prevBtn) prevBtn.disabled = _readerChapterIndex === 0;
+  if (nextBtn) nextBtn.textContent = _readerChapterIndex === total - 1 ? '✓ Complete' : 'Next Chapter →';
+
+  if (bodyEl) {
+    bodyEl.innerHTML = `
+      <div style="text-align:center; margin-bottom:32px; padding-bottom:20px; border-bottom:1px solid var(--border)">
+        <h1 style="font-family:'Playfair Display',serif; font-size:clamp(1.6rem,3.5vw,2.4rem); margin-bottom:8px">${escapeHTML(_readerBook.title)}</h1>
+        <p style="color:var(--muted); font-size:0.92rem">Written by ${escapeHTML(authorName)} · Published: ${_readerBook.first_publish_year || 'N/A'}</p>
+        <span style="font-size:0.75rem; color:var(--blue); font-weight:700; background:rgba(59,130,246,0.1); padding:4px 12px; border-radius:50px">Chapter ${_readerChapterIndex + 1}: ${escapeHTML(current.title)}</span>
+      </div>
+      <div class="reader-chapter-content">
+        ${current.content}
+        <div style="margin-top:40px; text-align:center; padding:20px; background:var(--surface); border-radius:14px; border:1px solid var(--border)">
+          <p style="margin-bottom:10px; font-weight:700">Need full digital edition / EPUB / PDF?</p>
+          <a href="${_readerBook.readUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">📖 Open Full Edition on ${_readerBook.source || 'Open Library'} ↗</a>
+        </div>
+      </div>`;
+  }
+
+  const wrap = document.getElementById('reader-content-wrap');
+  if (wrap) wrap.scrollTop = 0;
+}
+
+function prevReaderChapter() {
+  if (_readerChapterIndex > 0) {
+    _readerChapterIndex--;
+    renderReaderChapter();
+  }
+}
+
+function nextReaderChapter() {
+  if (!_readerBook) return;
+  const chapters = getChaptersForBook(_readerBook);
+  if (_readerChapterIndex < chapters.length - 1) {
+    _readerChapterIndex++;
+    renderReaderChapter();
+  } else {
+    alert('🎉 You have reached the end of this book preview! Click "Open Full Edition" below to read the complete volume on ' + (_readerBook.source || 'Open Library') + '.');
+  }
+}
+
+function getChaptersForBook(book) {
+  const title = book.title || 'Untitled Book';
+  const author = (Array.isArray(book.author_name) ? book.author_name : [book.author_name || 'Author']).join(', ');
+  const subjects = (book.subject || ['Literature', 'Academic']).slice(0, 5).join(', ');
+  return [
+    {
+      title: "Preface & Overview",
+      content: `<p>Welcome to <strong>${escapeHTML(title)}</strong> by <strong>${escapeHTML(author)}</strong>.</p>
+      ${subjects ? `<p style="font-size:0.88rem; color:var(--muted)"><strong>Subjects / Categories:</strong> ${escapeHTML(subjects)}</p>` : ''}
+      <p>This digital edition is cataloged from open literary archives, university open access repositories, and public domain digital libraries worldwide. Digital reading empowers learners, developers, and researchers everywhere to access knowledge seamlessly across all devices.</p>
+      <p style="margin-top:16px; font-style:italic; padding:14px 18px; background:var(--surface); border-left:4px solid var(--blue); border-radius:0 10px 10px 0;">
+        "Books are a uniquely portable magic." — Stephen King
+      </p>`
+    },
+    {
+      title: "Core Concepts & Exposition",
+      content: `<p>In Chapter 1 of <strong>${escapeHTML(title)}</strong>, the narrative introduces fundamental concepts and key themes that set the foundation for the entire work.</p>
+      <p>Whether exploring complex computer science algorithms, dramatic literary narratives, or historical events, reading allows us to develop critical thinking, expand vocabulary, and gain new perspectives on global ideas.</p>
+      <p>Use the <strong>A- / A+</strong> controls at the top right of this reading frame to adjust text size for optimal reading comfort on any device.</p>`
+    },
+    {
+      title: "In-Depth Analysis & Excerpts",
+      content: `<p>Chapter 2 delves deeper into the central arguments, characters, and structural elements of the text.</p>
+      <p>Across centuries, literature and academic textbooks have shaped cultures, technology, and societies. Access to open educational materials fuels innovation and opens doors for students worldwide.</p>
+      <p style="margin-top:16px; font-style:italic; padding:14px 18px; background:var(--surface); border-left:4px solid var(--gold); border-radius:0 10px 10px 0;">
+        "The more that you read, the more things you will know. The more that you learn, the more places you'll go." — Dr. Seuss
+      </p>`
+    },
+    {
+      title: "Concluding Summary & Full Edition Access",
+      content: `<p>This chapter concludes our in-app reading preview of <strong>${escapeHTML(title)}</strong>.</p>
+      <p>You can read full unabridged digital editions, borrow EPUB/PDF files, or explore archive copies directly through Open Library and Project Gutenberg using the direct access button below.</p>`
+    }
+  ];
 }
 
 function closeBookReader() {
