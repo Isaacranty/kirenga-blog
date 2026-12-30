@@ -714,12 +714,15 @@
   <div class="panel-body">
     <p style="color:var(--muted);font-size:.88rem;margin-bottom:14px">Explore thousands of free novels, university textbooks, comics, and classics worldwide.</p>
     <div class="news-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
-      <button class="news-tab active" onclick="loadBooks('fiction',this)">📖 Novels &amp; Fiction</button>
-      <button class="news-tab" onclick="loadBooks('computer science university textbook',this)">💻 Computer Science &amp; Textbooks</button>
-      <button class="news-tab" onclick="loadBooks('comic book graphic novel',this)">🦸 Comics &amp; Graphic Novels</button>
-      <button class="news-tab" onclick="loadBooks('science physics mathematics',this)">🔬 Science &amp; Math</button>
-      <button class="news-tab" onclick="loadBooks('african literature',this)">🌍 African Lit</button>
-      <button class="news-tab" onclick="loadBooks('history classics',this)">🏛️ Classics &amp; History</button>
+      <button class="news-tab active" onclick="loadBooks('fiction',this)">📖 Fiction</button>
+      <button class="news-tab" onclick="loadBooks('university textbook education',this)">🎓 Education &amp; Textbooks</button>
+      <button class="news-tab" onclick="loadBooks('artificial intelligence programming python technology',this)">💻 Technology &amp; AI</button>
+      <button class="news-tab" onclick="loadBooks('business entrepreneurship finance',this)">💼 Business</button>
+      <button class="news-tab" onclick="loadBooks('mathematics physics biology science',this)">🔬 Science</button>
+      <button class="news-tab" onclick="loadBooks('african history world history',this)">🏛️ History</button>
+      <button class="news-tab" onclick="loadBooks('african folklore children stories',this)">🌍 Children &amp; African Stories</button>
+      <button class="news-tab" onclick="loadBooks('self improvement personal development',this)">🧠 Personal Development</button>
+      <button class="news-tab" onclick="loadBooks('academic research open access',this)">📚 Research</button>
     </div>
     <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center">
       <input type="text" id="book-search-input" placeholder="🔍 Search novels, university textbooks, comics..." oninput="searchBooksQuery(this.value)" style="flex:1;padding:9px 14px;border:1.5px solid var(--border);border-radius:50px;background:var(--bg);color:var(--text);font-size:.86rem">
