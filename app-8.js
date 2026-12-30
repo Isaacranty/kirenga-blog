@@ -4244,7 +4244,45 @@ function getChaptersForBook(book) {
   ];
 }
 
+let _ttsSpeaking = false;
+
+function toggleTextToSpeech() {
+  if (!('speechSynthesis' in window)) {
+    alert('Text-to-Speech is not supported in this browser.');
+    return;
+  }
+  const btn = document.getElementById('reader-tts-btn');
+  if (_ttsSpeaking) {
+    window.speechSynthesis.cancel();
+    _ttsSpeaking = false;
+    if (btn) btn.innerHTML = '🔊 Listen';
+  } else {
+    const text = document.getElementById('reader-text-body')?.innerText || '';
+    if (!text) return;
+    window.speechSynthesis.cancel(); // clear previous
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 1.0;
+    utterance.onend = () => {
+      _ttsSpeaking = false;
+      if (btn) btn.innerHTML = '🔊 Listen';
+    };
+    utterance.onerror = () => {
+      _ttsSpeaking = false;
+      if (btn) btn.innerHTML = '🔊 Listen';
+    };
+    window.speechSynthesis.speak(utterance);
+    _ttsSpeaking = true;
+    if (btn) btn.innerHTML = '⏹ Stop';
+  }
+}
+
 function closeBookReader() {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    _ttsSpeaking = false;
+    const btn = document.getElementById('reader-tts-btn');
+    if (btn) btn.innerHTML = '🔊 Listen';
+  }
   const modal = document.getElementById('book-reader-modal');
   if (modal) modal.hidden = true;
   document.body.style.overflow = '';
