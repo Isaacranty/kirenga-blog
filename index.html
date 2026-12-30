@@ -1335,6 +1335,15 @@
             <input type="text" id="search" placeholder="Search by title, content, tags or category…" autocomplete="off" aria-label="Search posts">
           </div>
         </div>
+        <!-- Quick Tag Filter Bar -->
+        <div class="softbit-cat-pills" style="margin: 12px 0 20px;">
+          <button class="softbit-cat-pill" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border)" onclick="clearSearch()">All Posts</button>
+          <button class="softbit-cat-pill cat-pill-tech" onclick="filterByTag('coding')">#coding</button>
+          <button class="softbit-cat-pill cat-pill-startups" onclick="filterByTag('firebase')">#firebase</button>
+          <button class="softbit-cat-pill cat-pill-marketing" onclick="filterByTag('javascript')">#javascript</button>
+          <button class="softbit-cat-pill cat-pill-analytics" onclick="filterByTag('android')">#android</button>
+          <button class="softbit-cat-pill" style="background:#7c3aed;color:#fff" onclick="filterByTag('security')">#security</button>
+        </div>
         <div id="posts-container" role="feed" aria-label="Blog posts" aria-live="polite"></div>
       </section>
 
@@ -1838,6 +1847,7 @@
       <button class="share-btn share-li"   onclick="sharePost('linkedin')">LinkedIn</button>
       <button class="share-btn share-rd"   onclick="sharePost('reddit')">Reddit</button>
       <button class="share-btn share-copy" onclick="copyLink()">🔗 Copy</button>
+      <button class="share-btn share-copy" onclick="copyPostMarkdown()">📋 Markdown</button>
     </div>
     <div class="comments-section" id="comments-section">
       <h3 class="comments-title">💬 Comments <span id="comments-count" class="comments-count">0</span></h3>

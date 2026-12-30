@@ -3984,3 +3984,15 @@ document.addEventListener('keydown', e => {
     if (nm && !nm.hidden) closeNewsModal();
   }
 });
+
+function copyPostMarkdown() {
+  if (typeof openModalIndex === 'undefined' || openModalIndex === null || !posts[openModalIndex]) {
+    alert('Please open a post first to copy as Markdown.');
+    return;
+  }
+  const p = posts[openModalIndex];
+  const md = `# ${p.title}\n\n*By Kirenga Isaac • ${p.date}*\n\n${p.content}\n\n**Category:** ${p.category} | **Tags:** ${(p.tags || []).map(t => '#' + t).join(', ')}`;
+  navigator.clipboard.writeText(md).then(() => {
+    alert('✅ Post copied as Markdown!');
+  }).catch(() => alert('Failed to copy Markdown.'));
+}
