@@ -101,6 +101,19 @@ let openModalIndex = null, currentRating = 0, currentFeedbackType = 'suggestion'
 let mediaLibrary = [], activePanel = null;
 let discountCountdownTimer = null, discountSecondsLeft = 86399;
 
+// Early global stubs to prevent Uncaught ReferenceError if clicked during load
+window.closeDiscount = window.closeDiscount || function() {
+  const popup = document.getElementById('discount-popup');
+  const overlay = document.getElementById('discount-overlay');
+  if (popup) popup.hidden = true;
+  if (overlay) overlay.hidden = true;
+  document.body.style.overflow = '';
+};
+window.dismissDiscountForever = window.dismissDiscountForever || function() {
+  localStorage.setItem('discountDismissed', '1');
+  if (window.closeDiscount) window.closeDiscount();
+};
+
 /* ════════════════════════════════════════════════════
    HELPERS
 ════════════════════════════════════════════════════ */
