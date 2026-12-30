@@ -3462,24 +3462,27 @@ window.openPanel = function(id) {
   _origOpenPanelFull(id);
 };
 
-// Extend admin dashboard with sitemap/robots/RSS buttons
-const _origInitAdmin = initAdminDashboard;
-function initAdminDashboard() {
-  _origInitAdmin();
-  const manage = document.getElementById('admin-posts-list');
-  if (manage && !manage.querySelector('.admin-seo-tools')) {
-    const tools = document.createElement('div');
-    tools.className = 'admin-seo-tools';
-    tools.innerHTML = `
-      <p class="sidebar-section-label" style="margin:14px 0 10px">SEO &amp; Publishing Tools</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-sm btn-outline" onclick="generateAndDownloadRSS()">📡 Download RSS</button>
-        <button class="btn btn-sm btn-outline" onclick="generateSitemap()">🗺️ Download sitemap.xml</button>
-        <button class="btn btn-sm btn-outline" onclick="generateRobotsTxt()">🤖 Download robots.txt</button>
-        <button class="btn btn-sm btn-outline" onclick="openRSSModal()">📡 RSS Info</button>
-      </div>`;
-    manage.appendChild(tools);
-  }
+// Extend admin dashboard with sitemap/robots/RSS buttons safely without recursion
+if (typeof initAdminDashboard === 'function' && !window._kirengaAdminExtended) {
+  window._kirengaAdminExtended = true;
+  const __origInitAdmin = initAdminDashboard;
+  window.initAdminDashboard = function() {
+    __origInitAdmin();
+    const manage = document.getElementById('admin-posts-list');
+    if (manage && !manage.querySelector('.admin-seo-tools')) {
+      const tools = document.createElement('div');
+      tools.className = 'admin-seo-tools';
+      tools.innerHTML = `
+        <p class="sidebar-section-label" style="margin:14px 0 10px">SEO &amp; Publishing Tools</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-outline" onclick="generateAndDownloadRSS()">📡 Download RSS</button>
+          <button class="btn btn-sm btn-outline" onclick="generateSitemap()">🗺️ Download sitemap.xml</button>
+          <button class="btn btn-sm btn-outline" onclick="generateRobotsTxt()">🤖 Download robots.txt</button>
+          <button class="btn btn-sm btn-outline" onclick="openRSSModal()">📡 RSS Info</button>
+        </div>`;
+      manage.appendChild(tools);
+    }
+  };
 }
 
 /* ════════════════════════════════════════════════════
