@@ -949,9 +949,9 @@ async function submitComment() {
 
 function renderComments(index) {
   const post = posts[index]; if (!post) return;
-  const list = post.comments || [];
+  const list = Array.isArray(post.comments) ? post.comments : [];
   const countEl = document.getElementById('comments-count');
-  if (countEl) countEl.textContent = list.reduce((s, c) => s + 1 + (c.replies || []).length, 0);
+  if (countEl) countEl.textContent = list.reduce((s, c) => s + 1 + (Array.isArray(c.replies) ? c.replies.length : 0), 0);
   const container = document.getElementById('comments-list'); if (!container) return;
   if (!list.length) { container.innerHTML = '<p style="text-align:center;color:var(--muted);font-size:.88rem;padding:20px 0">No comments yet. Be the first!</p>'; return; }
   container.innerHTML = list.map(c => renderComment(c, index, false)).join('');
