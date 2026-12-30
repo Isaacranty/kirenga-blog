@@ -1965,6 +1965,17 @@ function initAdminDashboard() {
   const totalComments = posts.reduce((s, p) => s + (p.comments || []).length, 0);
   const totalReactions = posts.reduce((s, p) => s + Object.values(p.reactions || {}).reduce((a, b) => a + b, 0), 0);
   const users = load('kirengaUsers', []);
+
+  // Zeno dashboard stat cards update
+  const zPosts = document.getElementById('zeno-stat-posts');
+  if (zPosts) zPosts.textContent = posts.length;
+  const zViews = document.getElementById('zeno-stat-views');
+  if (zViews) zViews.textContent = totalViews > 1000 ? (totalViews / 1000).toFixed(1) + 'K' : totalViews;
+  const zSaved = document.getElementById('zeno-stat-saved');
+  if (zSaved) zSaved.textContent = load('kirengaBookmarks', []).length;
+  const zComments = document.getElementById('zeno-stat-comments');
+  if (zComments) zComments.textContent = totalComments;
+
   // Stats grid
   const sg = document.getElementById('admin-stats-grid');
   if (sg) sg.innerHTML = [
