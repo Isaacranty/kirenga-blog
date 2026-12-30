@@ -4255,6 +4255,26 @@ function nextReaderChapter() {
   }
 }
 
+function bookmarkCurrentBook() {
+  if (!_readerBook) return;
+  const bookmarks = load('kirengaBookSavedList', []);
+  const exists = bookmarks.find(b => b.title === _readerBook.title);
+  if (exists) {
+    alert(`🔖 "${_readerBook.title}" is already in your reading bookmarks.`);
+    return;
+  }
+  const entry = {
+    title: _readerBook.title,
+    author: (Array.isArray(_readerBook.author_name) ? _readerBook.author_name : [_readerBook.author_name || 'Author']).join(', '),
+    chapter: _readerChapterIndex + 1,
+    savedAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+    source: _readerBook.source || 'Open Library'
+  };
+  bookmarks.unshift(entry);
+  save('kirengaBookSavedList', bookmarks);
+  alert(`🔖 Bookmarked Chapter ${_readerChapterIndex + 1} of "${_readerBook.title}" to your Saved Books!`);
+}
+
 function getChaptersForBook(book) {
   const title = book.title || 'Untitled Book';
   const author = (Array.isArray(book.author_name) ? book.author_name : [book.author_name || 'Author']).join(', ');

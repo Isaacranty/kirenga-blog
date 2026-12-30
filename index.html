@@ -754,6 +754,7 @@
         <select id="reader-chapter-select" class="settings-select" style="padding:4px 8px; font-size:0.78rem; background:var(--bg); color:var(--text); border-radius:8px;" onchange="jumpToReaderChapter(this.value)">
         </select>
         <button class="btn btn-sm btn-outline" id="reader-tts-btn" onclick="toggleTextToSpeech()">🔊 Listen</button>
+        <button class="btn btn-sm btn-outline" onclick="bookmarkCurrentBook()" title="Bookmark reading position">🔖 Bookmark</button>
         <div style="display:flex; background:var(--bg); border:1px solid var(--border); border-radius:50px; padding:2px;">
           <button class="btn btn-sm" style="background:transparent; color:var(--text); border:none; padding:4px 10px;" onclick="adjustReaderFont(-1)" title="Decrease font">A-</button>
           <button class="btn btn-sm" style="background:transparent; color:var(--text); border:none; padding:4px 10px;" onclick="adjustReaderFont(1)" title="Increase font">A+</button>
