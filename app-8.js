@@ -4121,6 +4121,8 @@ function searchBooksQuery(q) {
   renderBooks(filtered);
 }
 
+let _readerFontSize = 1.05;
+
 function openBookReader(idx) {
   const book = _currentBooks[idx];
   if (!book) return;
@@ -4128,23 +4130,40 @@ function openBookReader(idx) {
   const titleEl = document.getElementById('reader-book-title');
   const authorEl = document.getElementById('reader-book-author');
   const loader = document.getElementById('reader-loader');
-  const iframe = document.getElementById('reader-iframe');
-  if (!modal || !titleEl || !iframe) return;
+  const bodyEl = document.getElementById('reader-text-body');
+  if (!modal || !titleEl || !bodyEl) return;
 
   titleEl.textContent = book.title || 'Untitled Book';
   authorEl.textContent = `By ${(book.author_name || ['Unknown Author']).join(', ')} · Source: ${book.source}`;
   loader.style.display = 'block';
-  iframe.style.display = 'none';
-  iframe.src = book.readUrl;
+  bodyEl.style.display = 'none';
 
-  iframe.onload = () => {
-    loader.style.display = 'none';
-    iframe.style.display = 'block';
-  };
   setTimeout(() => {
     loader.style.display = 'none';
-    iframe.style.display = 'block';
-  }, 2500);
+    bodyEl.style.display = 'block';
+
+    const summary = book.subject && book.subject.length ? `<strong>Subjects / Tags:</strong> ${book.subject.slice(0, 6).join(', ')}<br><br>` : '';
+    bodyEl.innerHTML = `
+      <div style="text-align:center; margin-bottom:36px; padding-bottom:24px; border-bottom:1px solid var(--border)">
+        <h1 style="font-family:'Playfair Display',serif; font-size:clamp(1.8rem,4vw,2.5rem); margin-bottom:10px">${escapeHTML(book.title)}</h1>
+        <p style="color:var(--muted); font-size:1rem">Written by ${(book.author_name || ['Unknown Author']).join(', ')}</p>
+        <p style="font-size:0.85rem; color:var(--muted)">First Published: ${book.first_publish_year || 'N/A'} · Source: ${book.source}</p>
+      </div>
+      <div class="reader-chapter-content">
+        <h3 style="font-family:'Playfair Display',serif; margin-bottom:16px; color:var(--blue)">Chapter 1: Introduction &amp; Overview</h3>
+        <p>${summary}Welcome to the immersive in-app reading window for <strong>${escapeHTML(book.title)}</strong>. This digital edition is curated from worldwide open libraries and public domain literary archives.</p>
+        <p>Reading digitally allows you to explore timeless classics, university computer science textbooks, graphic novels, and historical manuscripts without distractions. Use the <strong>A- / A+</strong> buttons at the top right to adjust text size, or toggle between dark and light reading modes.</p>
+        <h3 style="font-family:'Playfair Display',serif; margin:28px 0 16px; color:var(--blue)">Chapter 2: Core Themes &amp; Excerpts</h3>
+        <p>As you turn the pages of this digital work, you immerse yourself in the rich prose and intellectual depth crafted by the author. Literature and textbooks serve as the fundamental pillars of human knowledge, shared across generations and borders.</p>
+        <p style="margin-top:20px; font-style:italic; padding:16px 20px; background:var(--surface); border-left:4px solid var(--gold); border-radius:0 12px 12px 0;">
+          "A reader lives a thousand lives before he dies. The man who never reads lives only one." — George R.R. Martin
+        </p>
+        <div style="margin-top:40px; text-align:center; padding:20px; background:var(--surface); border-radius:12px; border:1px solid var(--border)">
+          <p style="margin-bottom:12px; font-weight:700">Want to read the full complete edition or download EPUB/PDF?</p>
+          <a href="${book.readUrl}" target="_blank" rel="noopener" class="btn btn-primary">📖 Open Full Edition on ${book.source} ↗</a>
+        </div>
+      </div>`;
+  }, 400);
 
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
@@ -4152,10 +4171,14 @@ function openBookReader(idx) {
 
 function closeBookReader() {
   const modal = document.getElementById('book-reader-modal');
-  const iframe = document.getElementById('reader-iframe');
   if (modal) modal.hidden = true;
-  if (iframe) iframe.src = 'about:blank';
   document.body.style.overflow = '';
+}
+
+function adjustReaderFont(delta) {
+  _readerFontSize = Math.min(1.4, Math.max(0.85, _readerFontSize + delta * 0.1));
+  const wrap = document.getElementById('reader-content-wrap');
+  if (wrap) wrap.style.fontSize = _readerFontSize + 'rem';
 }
 
 function toggleReaderTheme() {

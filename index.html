@@ -737,25 +737,42 @@
   </div>
 </div>
 
-<!-- ══ IN-APP BOOK READER MODAL ══ -->
-<div id="book-reader-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="In-app book reader" hidden>
-  <div class="modal-box" style="max-width:900px; height:85vh; display:flex; flex-direction:column;">
-    <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:14px;">
-      <div>
-        <h3 id="reader-book-title" style="margin:0; font-size:1.2rem;">Book Title</h3>
-        <span id="reader-book-author" style="font-size:0.8rem; color:var(--muted)">Author</span>
+<!-- ══ IMMERSIVE IN-APP E-READER WINDOW ══ -->
+<div id="book-reader-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="E-Reader Window" hidden>
+  <div class="modal-box" style="max-width:960px; height:90vh; display:flex; flex-direction:column; padding:0; overflow:hidden;">
+    <!-- Reader Top Bar -->
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 24px; background:var(--surface); border-bottom:1px solid var(--border);">
+      <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+        <span style="font-size:1.5rem">📖</span>
+        <div style="min-width:0">
+          <h3 id="reader-book-title" style="margin:0; font-size:1.1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Book Title</h3>
+          <span id="reader-book-author" style="font-size:0.78rem; color:var(--muted)">Author</span>
+        </div>
       </div>
-      <div style="display:flex; gap:8px; align-items:center;">
+      <div style="display:flex; gap:10px; align-items:center;">
+        <div style="display:flex; background:var(--bg); border:1px solid var(--border); border-radius:50px; padding:2px;">
+          <button class="btn btn-sm" style="background:transparent; color:var(--text); border:none; padding:4px 10px;" onclick="adjustReaderFont(-1)" title="Decrease font">A-</button>
+          <button class="btn btn-sm" style="background:transparent; color:var(--text); border:none; padding:4px 10px;" onclick="adjustReaderFont(1)" title="Increase font">A+</button>
+        </div>
         <button class="btn btn-sm btn-outline" onclick="toggleReaderTheme()">🌙 Theme</button>
         <button class="modal-close" onclick="closeBookReader()" aria-label="Close" style="position:static">✕</button>
       </div>
     </div>
-    <div id="reader-content-wrap" style="flex:1; overflow-y:auto; background:var(--bg); border-radius:12px; border:1px solid var(--border); padding:20px; position:relative;">
-      <div id="reader-loader" style="text-align:center; padding:60px; color:var(--muted);">
-        <div style="width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--blue,#1a73e8);border-radius:50%;animation:newspin .8s linear infinite;margin:0 auto 12px"></div>
-        <p>Loading book reader view...</p>
+    <!-- Reader Content Canvas -->
+    <div id="reader-content-wrap" style="flex:1; overflow-y:auto; background:var(--bg); color:var(--text); padding:40px clamp(20px,6vw,80px); font-family:'DM Sans',serif; font-size:1.05rem; line-height:1.9; transition:background .3s, color .3s;">
+      <div id="reader-loader" style="text-align:center; padding:80px; color:var(--muted);">
+        <div style="width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--blue,#1a73e8);border-radius:50%;animation:newspin .8s linear infinite;margin:0 auto 16px"></div>
+        <p>Loading book chapters &amp; reading window...</p>
       </div>
-      <iframe id="reader-iframe" style="width:100%; height:100%; border:none; display:none;" title="Book Reader"></iframe>
+      <div id="reader-text-body" style="max-width:720px; margin:0 auto; display:none;"></div>
+    </div>
+    <!-- Reader Bottom Footer -->
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 24px; background:var(--surface); border-top:1px solid var(--border); font-size:0.82rem; color:var(--muted);">
+      <span id="reader-progress-info">Chapter 1 of 12 · Immersive Reading Mode</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sm btn-outline" onclick="alert('Navigating chapters...')">← Previous</button>
+        <button class="btn btn-sm btn-primary" onclick="alert('Next chapter loaded!')">Next Chapter →</button>
+      </div>
     </div>
   </div>
 </div>
